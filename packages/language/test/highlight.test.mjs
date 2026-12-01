@@ -178,6 +178,9 @@ assert.match(scopeOf('    aliased: $block', 'block'), /^variable\.parameter/);
 assert.match(scopeOf('    attributed: #[id="item"] string', '#[id="item"]'), /^entity\.other\.attribute-name/);
 assert.match(scopeOf('    properties?: #[as=mcdoc:block_states[[id]]] struct', '#[as'), /^entity\.other\.attribute-name/);
 assert.match(scopeOf('    properties?: #[as=mcdoc:block_states[[id]]] struct', 'struct'), /^support\.type\.primitive/);
+assert.match(scopeOf('    title: ::java::util::text::Text', '::java::util::text::Text'), /^support\.type\.mcdoc/);
+assert.match(scopeOf('$text: ::java::util::text::Text > a text component', '::java::util::text::Text'), /^support\.type\.mcdoc/);
+assert.match(scopeOf('    lines: [::java::util::text::Text] @ 1..15', '::java::util::text::Text'), /^support\.type\.mcdoc/);
 
 // features, contexts, inputs and outputs
 assert.match(scopeOf('feature function add_levels > doc', 'feature'), /^keyword\.control\.feature/);

@@ -17,6 +17,7 @@ $block: #[id="block"] string > a type, attributed
 $block_state: $block | struct > a type holding a struct: its fields follow
   id: $block > a type used inside another
   properties?: #[as=mcdoc:block_states[[id]]] struct > an attribute with nested brackets, and an empty struct
+$text: ::java::util::text::Text > a type that mcdoc defines, named by its path
 $ratio: double @ 0..1
 > a doc on the next line
 $open: number @ 0<..<1 > a '<' on a side excludes that bound
@@ -58,6 +59,8 @@ $every: struct
   ratio: $ratio | $open
   attributed: #[id="item"] string
   merged: #[id="item"] $block > an attribute merged onto the type
+  title: $text
+  lines: [$text | [$text, ::java::util::text::Text]] @ 1..15 > an mcdoc type written where it is used
   function: string > a field named after a language word
   storage: int
   since: int

@@ -7,6 +7,7 @@ import {
     isFeature,
     isField,
     isListType,
+    isMcdocType,
     isMetadata,
     isPaste,
     isPrimitiveType,
@@ -331,6 +332,9 @@ export function typeToString(type: Type | undefined): string {
     }
     if (isReferenceType(type)) {
         return attributes + '$' + type.reference.$refText;
+    }
+    if (isMcdocType(type)) {
+        return attributes + type.path;
     }
     if (isArrayType(type)) {
         return `${attributes}${typeToString(type.element)}[]${rangeToString(type.range)}`;

@@ -370,6 +370,10 @@ assert.equal((await typed('$other')).$type, 'ReferenceType');
 assert.equal((await typed('#[x] $other')).attributes[0], '#[x]');
 assert.equal((await typed('struct')).$type, 'StructType');
 assert.deepEqual((await typed('#[x] struct')).attributes, ['#[x]']);
+assert.equal((await typed('::java::util::text::Text')).$type, 'McdocType');
+assert.equal((await typed('::java::util::text::Text')).path, '::java::util::text::Text', 'the path of an mcdoc type, kept verbatim');
+assert.equal((await typed('#[x] ::java::util::text::Text')).attributes[0], '#[x]');
+assert.equal((await typed('[::a::B | [::a::B, ::a::B]] @ 1..15')).elements[0].members.length, 2, 'mcdoc types in a list, a tuple and a union');
 assert.equal((await typed('#[match_regex="^(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[dst])?$"] string | int')).members.length, 2, 'an attribute holding brackets');
 assert.ok(!await parses(`${header}$t: {\n  a: int\n}\n`), 'the old syntax, with braces');
 

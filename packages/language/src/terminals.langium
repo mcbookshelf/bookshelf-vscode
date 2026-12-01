@@ -12,6 +12,9 @@ terminal DOC: />[^\r\n]*(?:(?:\r?\n[ \t]*(?:#[^\r\n]*)?)*\r?\n[ \t]*>[^\r\n]*)*/
 // An mcdoc attribute, kept verbatim, with brackets nesting up to 3 deep.
 terminal ATTRIBUTE: /#\[(?:[^\[\]]|\[(?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*\])*\]/;
 
+// The path of an mcdoc type, kept verbatim: '::java::util::text::Text'.
+terminal MCDOC_PATH: /(?:::[A-Za-z_][A-Za-z0-9_]*)+/;
+
 // The '$' is stripped by the value converter. No '-': '$axis-aligned' is '$axis' then '-aligned'.
 terminal VARIABLE: /\$[_A-Za-z][_A-Za-z0-9]*/;
 

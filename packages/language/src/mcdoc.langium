@@ -6,7 +6,7 @@ Type returns Type:
     Base ({UnionType.members+=current} ('|' members+=Base)+)?;
 
 Base returns Type:
-    ArrayType | PrimitiveType | ListType | StructType | ReferenceType;
+    ArrayType | PrimitiveType | ListType | StructType | ReferenceType | McdocType;
 
 // 'int[]', 'byte @ 0..1 [] @ 3', and 'entity[]' or 'player[]', which take no element range
 ArrayType returns ArrayType:
@@ -31,6 +31,10 @@ StructType returns StructType:
 
 ReferenceType returns ReferenceType:
     attributes+=ATTRIBUTE* reference=[Definition:VARIABLE];
+
+// '::java::util::text::Text': a type that mcdoc defines, named by its path
+McdocType returns McdocType:
+    attributes+=ATTRIBUTE* path=MCDOC_PATH;
 
 // 'name: type > doc', 'name?: type'. A missing type parses, for validation to ask for it.
 Field returns Field:

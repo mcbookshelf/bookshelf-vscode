@@ -30,7 +30,7 @@ const CATEGORIES = {
     position: ['xyz', 'abstractEntity'],
     rotation: ['xy', 'abstractEntity'],
     dimension: ['overworld', 'nether', 'end', 'any'],
-    data: ['byte', 'short', 'int', 'long', 'float', 'double', 'number', 'string', 'boolean', 'any', 'struct'],
+    data: ['byte', 'short', 'int', 'long', 'float', 'double', 'number', 'string', 'boolean', 'any', 'struct', 'mcdoc'],
 } as const satisfies Record<string, readonly string[]>;
 
 type Category = keyof typeof CATEGORIES;
@@ -76,6 +76,8 @@ export class BsdocTypeSystem implements LangiumTypeSystemDefinition<BsdocSpecifi
                 .inferenceRule({ filter: isPrimitiveType, matching: node => node.name === name }).finish());
         }
         types.set('struct', typir.factory.Primitives.create({ primitiveName: 'struct' }).inferenceRule({ languageKey: 'StructType' }).finish());
+        // a type that mcdoc defines is data, whatever its path names
+        types.set('mcdoc', typir.factory.Primitives.create({ primitiveName: 'mcdoc' }).inferenceRule({ languageKey: 'McdocType' }).finish());
         for (const category of Object.keys(CATEGORIES) as Category[]) {
             types.set(category, typir.factory.Primitives.create({ primitiveName: category }).finish());
         }

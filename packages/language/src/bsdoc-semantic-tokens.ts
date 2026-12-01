@@ -2,7 +2,7 @@ import { GrammarUtils, type AstNode } from 'langium';
 import { AbstractSemanticTokenProvider, type SemanticTokenAcceptor } from 'langium/lsp';
 import { SemanticTokenModifiers, SemanticTokenTypes } from 'vscode-languageserver';
 import { listsOf, moduleOf, rangeIn, referencesIn, textPartsOf } from './bsdoc-model.js';
-import { isDefinition, isListProperty, isListType, isPaste, isPrimitiveType, isReferenceType, isStructType } from './generated/ast.js';
+import { isDefinition, isListProperty, isListType, isMcdocType, isPaste, isPrimitiveType, isReferenceType, isStructType } from './generated/ast.js';
 
 /**
  * Refines the TextMate grammar where it cannot tell: a 'key: text' line is a property under a
@@ -21,7 +21,7 @@ export class BsdocSemanticTokenProvider extends AbstractSemanticTokenProvider {
         } else if (isPaste(node) || isReferenceType(node)) {
             this.highlightName(node, 'reference', acceptor);
         }
-        if (isPrimitiveType(node) || isListType(node) || isStructType(node) || isReferenceType(node)) {
+        if (isPrimitiveType(node) || isListType(node) || isStructType(node) || isReferenceType(node) || isMcdocType(node)) {
             acceptor({ node, property: 'attributes', type: SemanticTokenTypes.decorator });
         }
         // '$list' and '$list.key' in an id, a doc or a metadata value: the name a parameter, the key a property

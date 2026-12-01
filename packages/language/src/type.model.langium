@@ -1,6 +1,6 @@
 import './model';
 
-type Type = PrimitiveType | ListType | StructType | ReferenceType | ArrayType | UnionType;
+type Type = PrimitiveType | ListType | StructType | ReferenceType | McdocType | ArrayType | UnionType;
 
 type Member = Field | Paste;
 
@@ -44,6 +44,12 @@ interface UnionType {
 interface ReferenceType {
     attributes: string[];
     reference: @Definition;
+}
+
+/** A type that mcdoc defines: `path` is written as is in the generated mcdoc. */
+interface McdocType {
+    attributes: string[];
+    path: string;
 }
 
 /** `operator` is '..', '<..', '..<' or '<..<'. */

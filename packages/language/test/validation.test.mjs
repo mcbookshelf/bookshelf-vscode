@@ -220,6 +220,11 @@ await fails(feature(`  output result: int\n`, 'context_float_provider'), "'int' 
 await fails(`$r:\n  output result: float\n` + feature(`  $r\n`), "'float' is not a type this result takes, it is an int (pasted from '$r')", 11);
 await fails(`$r:\n  output result: string\n` + feature(`  $r\n`, 'context_int_provider'), "'string' is not a type this result takes, it is an int or float", 9);
 await fails(feature(`  input macro: int\n`), "'int' is not a type a macro takes, it needs a struct");
+// a type that mcdoc defines is data: a storage or a field takes it, a context or a result does not
+await ok(`$text: ::java::util::text::Text\n` + feature(`  input arguments\n    title: $text\n    lines: [$text | [$text, $text]] @ 1..15\n  output storage: ::java::util::text::Text\n`));
+await fails(feature(`  @position: ::java::util::text::Text\n`), "'::java::util::text::Text' is not a type @position takes");
+await fails(feature(`  output result: ::java::util::text::Text\n`), "'::java::util::text::Text' is not a type this result takes, it is an int");
+await fails(feature(`  input macro: ::java::util::text::Text\n`), "'::java::util::text::Text' is not a type a macro takes, it needs a struct");
 await fails(feature(`  input arguments: [int]\n`), "'[int]' is not a type arguments take, they need a struct");
 await fails(feature(`  input arguments: [struct]\n    a: int\n`), "'[struct]' is not a type arguments take, they need a struct");
 await ok(feature(`  input arguments: struct\n    a: int\n`));
