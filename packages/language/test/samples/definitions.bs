@@ -1,0 +1,55 @@
+> Every way to define a name with '$', and to use it.
+
+name Definitions
+slug example-definitions
+version 1.0.0
+authors Alice
+since 2024/01/01 1.20.4
+
+# a comment between the definitions
+  # and an indented one
+$size: int @ 0.. > a type, used as the type of a line or of a field
+$ratio: double @ 0..1
+> a doc on the next line
+$point: struct
+  > a struct: fields under the name, the doc as the first line of the block
+  x: int
+  y: int
+  z: int
+$area: struct > a struct with a doc on its line
+
+  > and another as the first line of the block, after a blank line: one doc
+  from: $point
+  to: $point
+$alias: $point > a type naming another
+$moved: output state > one line, written after the name
+$dated: since 2024/06/01 1.21
+$flagged: deprecated
+$viewer: @executor: player > a context after the name
+$operands: input storage operands > a line after the name, with its own fields
+  a: int
+  b: int
+$common:
+  > lines, pasted in a feature: the doc as the first line of the block
+  contributors Bob
+  @position > where it happens
+  output storage: int @ 1..15 | [[double] @ 7]
+  > a doc on the next line of a line, holding `code`, $5, # and {"json": true}
+  >
+  > and a second paragraph
+  $moved
+
+feature function move > Move by a distance.
+  $common
+  $dated
+  input arguments
+    distance: $size
+    ratio: $ratio
+    $point
+  output storage: $area
+
+feature function look > Look along a direction.
+  $viewer
+  $operands
+  $flagged
+  input storage: $alias

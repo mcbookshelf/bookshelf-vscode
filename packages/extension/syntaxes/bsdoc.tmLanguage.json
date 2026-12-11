@@ -59,7 +59,6 @@
   ],
   "repository": {
     "comment": {
-      "comment": "a comment is a whole line whose first non-blank character is '#'",
       "match": "^\\s*#.*$",
       "name": "comment.line.number-sign.bsdoc"
     },
@@ -101,7 +100,6 @@
       ]
     },
     "list-property": {
-      "comment": "a property of a list: any key, the rest of the line as free text",
       "match": "^\\s+([A-Za-z0-9_-]+)(\\s*:)[ \\t]*(.*)$",
       "captures": {
         "1": {
@@ -116,7 +114,6 @@
       }
     },
     "list": {
-      "comment": "'$face[bottom, top]': a list whose items have no property",
       "match": "^(\\$)([A-Za-z_][A-Za-z0-9_]*)(\\[)([^\\]]*)(\\])",
       "captures": {
         "1": {
@@ -153,7 +150,7 @@
       ]
     },
     "head-property": {
-      "comment": "a property of the module: a word which opens a line of the file, the rest of the line as free text; a colon makes the word a name",
+      "comment": "a colon makes the word a name",
       "match": "^(name|slug|version|documentation|tags|weak_dependencies)\\b(?![-\\w]|\\s*\\??\\s*:)[ \\t]*(.*)$",
       "captures": {
         "1": {
@@ -165,7 +162,7 @@
       }
     },
     "metadata": {
-      "comment": "a metadata line, in the head or in a feature: its value is free text, in which a list is replaced; a colon makes the word a field",
+      "comment": "a colon makes the word a field",
       "match": "(?:^\\s*|\\G)(authors|contributors|since)\\b(?![-\\w]|\\s*\\??\\s*:)[ \\t]*(.*)$",
       "captures": {
         "1": {
@@ -182,7 +179,6 @@
       }
     },
     "metadata-flag": {
-      "comment": "a metadata line without a value",
       "match": "(?:^\\s*|\\G)(deprecated|experimental)\\b(?![-\\w]|\\s*\\??\\s*:)",
       "captures": {
         "1": {
@@ -191,8 +187,8 @@
       }
     },
     "feature": {
-      "comment": "'feature', a registry (a kind of feature, not a type), then the feature id, in which a list is replaced",
-      "match": "^(feature)\\b(?![-\\w]|\\s*\\??\\s*:)(?:[ \\t]+(function|predicate|loot_table|context_int_provider|context_float_provider|block_tag|entity_type_tag|structure)\\b(?:[ \\t]+([A-Za-z0-9_.$:/-]+))?)?",
+      "comment": "a registry is a kind of feature, not a type",
+      "match": "^(feature)\\b(?![-\\w]|\\s*\\??\\s*:)(?:[ \\t]+(function|predicate|loot_table|context_int_provider|context_float_provider|block_tag|entity_type_tag|structure)\\b(?:[ \\t]+([A-Za-z0-9_.$:/{}-]+))?)?",
       "captures": {
         "1": {
           "name": "keyword.control.feature.bsdoc"
@@ -211,7 +207,6 @@
       }
     },
     "context": {
-      "comment": "what a feature runs as or at",
       "match": "(?:^\\s*|\\G)(@(?:executor|position|rotation|dimension|state))\\b",
       "captures": {
         "1": {
@@ -220,8 +215,8 @@
       }
     },
     "slot": {
-      "comment": "'input' or 'output', a kind, then a resource location and a path when the storage is not the default one; a colon after the first word makes it a field",
-      "match": "(?:^\\s*|\\G)(input|output)\\b(?![-\\w]|\\s*\\??\\s*:)(?:[ \\t]+(state|result|success|macro|storage|arguments)\\b(?![-\\w]))?(?:[ \\t]+([a-z0-9_-]+(?:\\.[a-z0-9_-]+)+:[a-z0-9_./-]+))?(?:[ \\t]+([A-Za-z0-9_/-]+))?",
+      "comment": "a colon after the first word makes it a field",
+      "match": "(?:^\\s*|\\G)(input|output)\\b(?![-\\w]|\\s*\\??\\s*:)(?:[ \\t]+(state|result|success|macro|storage|arguments)\\b(?![-\\w]))?(?:[ \\t]+([a-z0-9_.-]+:[a-z0-9_./-]+))?(?:[ \\t]+([A-Za-z0-9_/-]+))?",
       "captures": {
         "1": {
           "name": "keyword.control.slot.bsdoc"
@@ -298,7 +293,7 @@
       }
     },
     "field": {
-      "comment": "a field opens an indented line: its name, optional or not, then its colon; the name stays uncoloured, even when it is a language word",
+      "comment": "the name stays uncoloured, even when it is a language word",
       "match": "^\\s+([A-Za-z0-9_][A-Za-z0-9_-]*|-?[0-9]+)(\\?)?(\\s*:)",
       "captures": {
         "1": {
@@ -313,7 +308,7 @@
       }
     },
     "documentation": {
-      "comment": "a '>' doc runs to the end of its line, a continuation line starts with '>' too; it is prose, not a comment, in which a list is replaced",
+      "comment": "a doc is prose, not a comment",
       "match": "(>)(.*)$",
       "captures": {
         "1": {
@@ -330,8 +325,8 @@
       }
     },
     "interpolation": {
-      "comment": "'$list' and '$list.key' inside an id, a doc or a metadata value",
-      "match": "(\\$)([A-Za-z_][A-Za-z0-9_]*)(?:(\\.)([A-Za-z_][A-Za-z0-9_]*))?",
+      "comment": "a '$name' without braces is no list",
+      "match": "(\\$\\{)([A-Za-z_][A-Za-z0-9_]*)(?:(\\.)([A-Za-z_][A-Za-z0-9_]*))?(\\})",
       "captures": {
         "1": {
           "name": "keyword.control.bsdoc"
@@ -344,16 +339,18 @@
         },
         "4": {
           "name": "variable.other.property.bsdoc"
+        },
+        "5": {
+          "name": "keyword.control.bsdoc"
         }
       }
     },
     "attribute": {
-      "comment": "an mcdoc attribute, kept verbatim, its brackets nesting up to 3 deep",
+      "comment": "brackets nest up to 3 deep",
       "match": "#\\[(?:[^\\[\\]]|\\[(?:[^\\[\\]]|\\[(?:[^\\[\\]]|\\[[^\\[\\]]*\\])*\\])*\\])*\\]",
       "name": "entity.other.attribute-name.bsdoc"
     },
     "reference": {
-      "comment": "a '$' name used as a type, or pasted alone on its line: scoped like its definition",
       "match": "(\\$)([A-Za-z_][A-Za-z0-9_]*)",
       "captures": {
         "1": {
@@ -365,7 +362,6 @@
       }
     },
     "type-expression": {
-      "comment": "everything a type is made of",
       "patterns": [
         {
           "include": "#primitive-type"
@@ -389,27 +385,24 @@
       "name": "support.type.primitive.bsdoc"
     },
     "mcdoc-path": {
-      "comment": "the path of an mcdoc type, kept verbatim: '::java::util::text::Text'",
       "match": "(?:::[A-Za-z_][A-Za-z0-9_]*)+",
       "name": "support.type.mcdoc.bsdoc"
     },
     "number": {
-      "comment": "an integer or a float, '1.' included; '..' is a range, not a float, and digits that start a name such as '2d' or '007' are not a number",
+      "comment": "'..' is a range, not a float, and '2d' or '007' are names",
       "match": "-?(?:(?:0|[1-9]\\d*)\\.(?!\\.)\\d*|\\.\\d+|(?:0|[1-9]\\d*))(?![A-Za-z0-9_-])",
       "name": "constant.numeric.bsdoc"
     },
     "operator": {
-      "comment": "'..' builds a range, a '<' on a side excluding that bound, '|' joins a union",
       "match": "<?\\.\\.<?|\\|",
       "name": "keyword.operator.range.bsdoc"
     },
     "punctuation": {
-      "comment": "brackets, colons, commas, the '@' of a range, the '/' of a path",
       "match": "[\\[\\]:,@/]",
       "name": "punctuation.separator.bsdoc"
     },
     "identifier": {
-      "comment": "any other word, a run of letters, digits, '_' and '-' that does not start with '-': left uncoloured",
+      "comment": "left uncoloured",
       "match": "[A-Za-z0-9_][A-Za-z0-9_-]*",
       "name": "meta.identifier.bsdoc"
     }

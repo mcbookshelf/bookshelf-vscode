@@ -1,0 +1,70 @@
+> Every registry, and the lines each one takes.
+
+name Features
+slug example-features
+version 1.0.0
+authors Alice
+since 2024/01/01 1.20.4
+
+feature function act
+  > A feature doc as the first line of the block.
+  authors Carol
+  contributors Bob
+  since 2024/06/01 1.21
+  deprecated
+  experimental
+
+  @executor: player | entity > an executor takes players and entities
+  @position: xyz | entity
+  > a doc on the next line
+  @rotation: xy | player
+  @dimension: overworld | nether | end | any
+  @state > a condition the world must meet
+  input arguments
+    count: int @ 0..
+  input storage in
+    extra?: int
+  input state
+  output storage example:shared out/value: int > a storage with its own target and path
+  output result: int @ 0..
+  output success
+  output state > every line a function takes
+
+feature function example:act_with_macro > A feature id written with its namespace.
+  @executor: entity[] > an array of entities
+  input macro
+    count: int > a hand-written macro
+
+feature function check > The same name as the predicate below: another registry, so allowed.
+  @executor: player[] | entity
+  output result: int
+
+feature predicate check
+> A feature doc on the next line.
+  @executor: player
+  input storage
+    count: int
+  output success > whether the check passes
+
+feature loot_table drop > The contexts with their default types.
+  @executor
+  @position
+  @rotation
+  @dimension
+  input state
+  output state
+
+feature context_int_provider count > A registry holding underscores.
+  input storage
+    count: int
+  output result: int @ 0..
+
+feature context_float_provider ratio/living > A path as the id.
+  output result: float @ 0..1
+
+feature block_tag can_occlude > A block tag declares no line but metadata.
+
+feature entity_type_tag is_mob > An entity type tag declares no line either.
+  since 2024/06/01 1.21
+
+feature structure tree/1 > The last registry: a structure, with a number in its path.

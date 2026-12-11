@@ -1,10 +1,13 @@
-import type { AstNode, LangiumCoreServices, LangiumDocument } from 'langium';
+import { URI, type LangiumCoreServices } from 'langium';
+import type { Module } from 'bsdoc-language';
 import chalk from 'chalk';
 import * as path from 'node:path';
 import * as fs from 'node:fs';
-import { URI } from 'langium';
 
-export async function extractDocument(fileName: string, services: LangiumCoreServices): Promise<LangiumDocument> {
+/**
+ * The module of a valid file. The process exits on a wrong file or on validation errors.
+ */
+export async function extractModule(fileName: string, services: LangiumCoreServices): Promise<Module> {
     const extensions = services.LanguageMetaData.fileExtensions;
     if (!extensions.includes(path.extname(fileName))) {
         console.error(chalk.yellow(`Please choose a file with one of these extensions: ${extensions}.`));
@@ -30,19 +33,10 @@ export async function extractDocument(fileName: string, services: LangiumCoreSer
         process.exit(1);
     }
 
-    return document;
+    return document.parseResult.value as Module;
 }
 
-export async function extractAstNode<T extends AstNode>(fileName: string, services: LangiumCoreServices): Promise<T> {
-    return (await extractDocument(fileName, services)).parseResult?.value as T;
-}
-
-interface FilePathData {
-    destination: string,
-    name: string
-}
-
-export function extractDestinationAndName(filePath: string, destination: string | undefined): FilePathData {
+export function extractDestinationAndName(filePath: string, destination: string | undefined): { destination: string, name: string } {
     filePath = path.basename(filePath, path.extname(filePath)).replace(/[.-]/g, '');
     return {
         destination: destination ?? path.join(path.dirname(filePath), 'generated'),

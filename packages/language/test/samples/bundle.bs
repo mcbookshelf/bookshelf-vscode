@@ -1,6 +1,6 @@
-> The complete Bookshelf library in a single datapack: dozens of modules covering blocks, hitboxes, math, raycast, and more.
+> Every module of the library, in a single pack.
 
-name Suite
-slug bookshelf-suite
-version 5.0.0
+name Everything
+slug example-everything
+version 1.0.0
 tags *

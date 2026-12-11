@@ -1,25 +1,28 @@
-// Code completion. Run with: npm test --workspace packages/language
 // Langium only completes keywords and cross-references, so anything worth proposing has to be
 // one of the two rather than a terminal.
-import assert from 'node:assert/strict';
 import { EmptyFileSystem } from 'langium';
 import { expectCompletion } from 'langium/test';
-import { createBsdocServices } from '../out/index.js';
+import { describe, expect, it } from 'vitest';
+import { createBsdocServices } from '../src/index.ts';
 
 const completion = expectCompletion(createBsdocServices(EmptyFileSystem).Bsdoc);
 
-const header = `> Read and modify player XP levels.
+const header = `> An example module.
 
-name XP
-slug bookshelf-xp
+name Example
+slug example
 version 5.0.0
 `;
 
-/** The labels proposed at the '<|>' marker of `text`. */
 const proposalsAt = async (text) => {
     let labels;
     await completion({ text, index: 0, assert: (completions) => { labels = completions.items.map(item => item.label); } });
     return labels.sort();
+};
+const firstEditAt = async (text) => {
+    let edit;
+    await completion({ text, index: 0, assert: (completions) => { edit = completions.items[0].textEdit; } });
+    return edit;
 };
 
 const HEAD = ['documentation', 'name', 'slug', 'tags', 'version', 'weak_dependencies'];
@@ -27,92 +30,133 @@ const METADATA = ['authors', 'contributors', 'deprecated', 'experimental', 'sinc
 const CONTEXTS = ['@dimension', '@executor', '@position', '@rotation', '@state'];
 const REGISTRIES = ['block_tag', 'context_float_provider', 'context_int_provider', 'entity_type_tag', 'function', 'loot_table', 'predicate', 'structure'];
 const DATA = ['any', 'boolean', 'byte', 'double', 'float', 'int', 'long', 'number', 'short', 'string', 'struct'];
+const FUNCTION_LINES = [...CONTEXTS, ...METADATA, 'input', 'output'].sort();
 
-// a line of the head, or 'feature', opens a line of the file; then a registry, then a free id
-assert.deepEqual(await proposalsAt(`${header}<|>`), [...HEAD, ...METADATA, 'feature'].sort());
-assert.deepEqual(await proposalsAt(`${header}feature <|>`), REGISTRIES);
-assert.deepEqual(await proposalsAt(`${header}feature function <|>`), []);
-// the value of a property is free text
-assert.deepEqual(await proposalsAt(`${header}tags <|>`), []);
-
-/** A feature body holding `lines`, with the cursor inside. */
 const inFeature = (lines, registry = 'function') => `${header}feature ${registry} f > doc
   authors A
   since 2022/11/14 1.18.2
 ${lines}`;
 
-// a line of a feature: metadata, and what its registry takes
-assert.deepEqual(await proposalsAt(inFeature('  <|>')), [...CONTEXTS, ...METADATA, 'input', 'output'].sort());
-assert.deepEqual(await proposalsAt(inFeature('  <|>', 'block_tag')), METADATA);
-assert.deepEqual(await proposalsAt(`${header}feature function f > doc\n  <|>`), [...CONTEXTS, ...METADATA, 'input', 'output'].sort(), 'the first line of a feature');
-assert.deepEqual(await proposalsAt(`${header}feature function f\n  <|>`), [...CONTEXTS, ...METADATA, 'input', 'output'].sort(), 'without a doc');
-assert.deepEqual(await proposalsAt(inFeature('  @position\n  output success\n  <|>')), [...CONTEXTS, ...METADATA, 'input', 'output'].sort(), 'after lines without a doc');
-// a line which starts the line after a feature closes it
-assert.deepEqual(await proposalsAt(inFeature('<|>')), ['feature']);
-assert.deepEqual(await proposalsAt(inFeature('  input arguments\n    a: int\n<|>')), ['feature']);
-assert.deepEqual(await proposalsAt(inFeature('  input arguments\n    a: int\n  <|>')), [...CONTEXTS, ...METADATA, 'input', 'output'].sort(), 'back in the feature');
+describe('the lines of the file', () => {
+    it("proposes a word of the head or 'feature', then a registry, then nothing for the free id", async () => {
+        expect(await proposalsAt(`${header}<|>`)).toEqual([...HEAD, ...METADATA, 'feature'].sort());
+        expect(await proposalsAt(`${header}feature <|>`)).toEqual(REGISTRIES);
+        expect(await proposalsAt(`${header}feature function <|>`)).toEqual([]);
+    });
 
-// a kind follows 'input' or 'output': only the ones the registry takes there
-assert.deepEqual(await proposalsAt(inFeature('  input <|>')), ['arguments', 'macro', 'state', 'storage']);
-assert.deepEqual(await proposalsAt(inFeature('  output <|>')), ['result', 'state', 'storage', 'success']);
-assert.deepEqual(await proposalsAt(inFeature('  output <|>', 'predicate')), ['success']);
-assert.deepEqual(await proposalsAt(inFeature('  input <|>', 'loot_table')), ['state', 'storage']);
-assert.deepEqual(await proposalsAt(inFeature('  output s<|>')), ['state', 'storage', 'success']);
-// a storage path is a free name
-assert.deepEqual(await proposalsAt(inFeature('  input storage <|>')), []);
-assert.deepEqual(await proposalsAt(inFeature('  input storage bs.xp:shared <|>')), []);
+    it('proposes nothing for the value of a property, which is free text', async () => {
+        expect(await proposalsAt(`${header}tags <|>`)).toEqual([]);
+    });
+});
 
-// a type follows a colon: only the ones the line takes. '[' opens a list, which is not proposed.
-assert.deepEqual(await proposalsAt(inFeature('  input storage: <|>')), DATA);
-assert.deepEqual(await proposalsAt(inFeature('  @position: <|>')), ['entity', 'player', 'xyz']);
-assert.deepEqual(await proposalsAt(inFeature('  @rotation: <|>')), ['entity', 'player', 'xy']);
-assert.deepEqual(await proposalsAt(inFeature('  @executor: <|>')), ['entity', 'player']);
-assert.deepEqual(await proposalsAt(inFeature('  @dimension: <|>')), ['any', 'end', 'nether', 'overworld']);
-assert.deepEqual(await proposalsAt(inFeature('  output result: <|>')), ['float', 'int']);
-assert.deepEqual(await proposalsAt(inFeature('  @executor: player | <|>')), ['entity', 'player']);
-// a field is data whatever the line, and its name is free
-assert.deepEqual(await proposalsAt(inFeature('  input macro\n    p: <|>')), DATA);
-assert.deepEqual(await proposalsAt(inFeature('  input macro\n    <|>')), []);
-assert.deepEqual(await proposalsAt(inFeature('  input storage\n    p: [<|>')), DATA);
-assert.deepEqual(await proposalsAt(inFeature('  input storage\n    p: #[id="block"] <|>')), DATA);
-assert.deepEqual(await proposalsAt(inFeature('  input storage\n    p: struct\n      q: <|>')), DATA);
-// a definition takes any type, and its block either fields or lines
-// ... or one line, written after its name
-const defined = await proposalsAt(`${header}$v: <|>`);
-assert.deepEqual(defined, [...DATA, 'end', 'entity', 'nether', 'overworld', 'player', 'xy', 'xyz', ...CONTEXTS, ...METADATA, 'input', 'output'].sort());
-assert.deepEqual(await proposalsAt(`${header}$v: output <|>`), ['arguments', 'macro', 'result', 'state', 'storage', 'success']);
-assert.deepEqual(await proposalsAt(`${header}$v: @position: <|>`), ['entity', 'player', 'xyz']);
-assert.deepEqual(await proposalsAt(`${header}$v:\n  <|>`), [...CONTEXTS, ...METADATA, 'input', 'output'].sort());
-// the text of a list property is free
-assert.deepEqual(await proposalsAt(`${header}$v[a]:\n  key: <|>`), []);
+describe('the lines of a feature', () => {
+    it('proposes metadata, and what its registry takes', async () => {
+        expect(await proposalsAt(inFeature('  <|>'))).toEqual(FUNCTION_LINES);
+        expect(await proposalsAt(inFeature('  <|>', 'block_tag'))).toEqual(METADATA);
+        expect(await proposalsAt(`${header}feature function f > doc\n  <|>`), 'the first line of a feature').toEqual(FUNCTION_LINES);
+        expect(await proposalsAt(`${header}feature function f\n  <|>`), 'without a doc').toEqual(FUNCTION_LINES);
+        expect(await proposalsAt(inFeature('  @position\n  output success\n  <|>')), 'after lines without a doc').toEqual(FUNCTION_LINES);
+    });
 
-// a '$' proposes the definitions which fit: types and structs as a type, lines in a feature,
-// structs among fields; a list is written in an id or a text, where nothing is proposed
-const definitions = `${header}$my_type: string > doc
+    it('proposes only a feature at the start of a line, which closes the feature', async () => {
+        expect(await proposalsAt(inFeature('<|>'))).toEqual(['feature']);
+        expect(await proposalsAt(inFeature('  input arguments\n    a: int\n<|>'))).toEqual(['feature']);
+        expect(await proposalsAt(inFeature('  input arguments\n    a: int\n  <|>')), 'back in the feature').toEqual(FUNCTION_LINES);
+    });
+
+    it("proposes after 'input' or 'output' only the kinds the registry takes there", async () => {
+        expect(await proposalsAt(inFeature('  input <|>'))).toEqual(['arguments', 'macro', 'state', 'storage']);
+        expect(await proposalsAt(inFeature('  output <|>'))).toEqual(['result', 'state', 'storage', 'success']);
+        expect(await proposalsAt(inFeature('  output <|>', 'predicate'))).toEqual(['success']);
+        expect(await proposalsAt(inFeature('  input <|>', 'loot_table'))).toEqual(['state', 'storage']);
+        expect(await proposalsAt(inFeature('  output s<|>'))).toEqual(['state', 'storage', 'success']);
+    });
+
+    it('proposes nothing for a storage path, which is a free name', async () => {
+        expect(await proposalsAt(inFeature('  input storage <|>'))).toEqual([]);
+        expect(await proposalsAt(inFeature('  input storage example.lib:shared <|>'))).toEqual([]);
+    });
+});
+
+describe('types', () => {
+    it("proposes after a colon only the types the line takes, not the '[' which opens a list", async () => {
+        expect(await proposalsAt(inFeature('  input storage: <|>'))).toEqual(DATA);
+        expect(await proposalsAt(inFeature('  @position: <|>'))).toEqual(['entity', 'player', 'xyz']);
+        expect(await proposalsAt(inFeature('  @rotation: <|>'))).toEqual(['entity', 'player', 'xy']);
+        expect(await proposalsAt(inFeature('  @executor: <|>'))).toEqual(['entity', 'player']);
+        expect(await proposalsAt(inFeature('  @dimension: <|>'))).toEqual(['any', 'end', 'nether', 'overworld']);
+        expect(await proposalsAt(inFeature('  output result: <|>'))).toEqual(['float', 'int']);
+        expect(await proposalsAt(inFeature('  @executor: player | <|>'))).toEqual(['entity', 'player']);
+    });
+
+    it('proposes data for a field whatever the line, and nothing for its free name', async () => {
+        expect(await proposalsAt(inFeature('  input macro\n    p: <|>'))).toEqual(DATA);
+        expect(await proposalsAt(inFeature('  input macro\n    <|>'))).toEqual([]);
+        expect(await proposalsAt(inFeature('  input storage\n    p: [<|>'))).toEqual(DATA);
+        expect(await proposalsAt(inFeature('  input storage\n    p: #[id="block"] <|>'))).toEqual(DATA);
+        expect(await proposalsAt(inFeature('  input storage\n    p: struct\n      q: <|>'))).toEqual(DATA);
+    });
+
+    it('proposes any type for a definition, or one line written after its name, and fields or lines in its block', async () => {
+        expect(await proposalsAt(`${header}$v: <|>`)).toEqual([...DATA, 'end', 'entity', 'nether', 'overworld', 'player', 'xy', 'xyz', ...CONTEXTS, ...METADATA, 'input', 'output'].sort());
+        expect(await proposalsAt(`${header}$v: output <|>`)).toEqual(['arguments', 'macro', 'result', 'state', 'storage', 'success']);
+        expect(await proposalsAt(`${header}$v: @position: <|>`)).toEqual(['entity', 'player', 'xyz']);
+        expect(await proposalsAt(`${header}$v:\n  <|>`)).toEqual(FUNCTION_LINES);
+    });
+
+    it('proposes nothing for the text of a list property', async () => {
+        expect(await proposalsAt(`${header}$v[a]:\n  key: <|>`)).toEqual([]);
+    });
+});
+
+describe("'$' definitions", () => {
+    const definitions = `${header}$my_type: string > doc
 $my_struct: struct
   x: int
 $my_lines:
   @position > doc
 $my_list[a, b]
 `;
-assert.deepEqual(await proposalsAt(definitions + inFeature('  input storage: $<|>')), ['$my_struct', '$my_type']);
-assert.deepEqual(await proposalsAt(definitions + inFeature('  input storage: $my_s<|>')), ['$my_struct']);
-assert.deepEqual(await proposalsAt(definitions + inFeature('  input storage\n    p: $<|>')), ['$my_struct', '$my_type']);
-assert.deepEqual(await proposalsAt(definitions + inFeature('  $<|>')), ['$my_lines']);
-assert.deepEqual(await proposalsAt(definitions + inFeature('  input storage\n    $<|>')), ['$my_struct']);
-assert.deepEqual(await proposalsAt(definitions + inFeature('  input storage\n    p: int\n    $<|>')), ['$my_struct']);
-assert.deepEqual(await proposalsAt(definitions + inFeature('  input storage\n    p: int\n  $<|>')), ['$my_lines']);
-assert.deepEqual(await proposalsAt(definitions + `$other: struct\n  y: int\n  $<|>`), ['$my_struct']);
-assert.deepEqual(await proposalsAt(definitions + `$other:\n  @rotation\n  $<|>`), ['$my_lines']);
 
-// the proposal replaces the '$' already typed
-let edit;
-await completion({
-    text: definitions + inFeature('  $<|>'), index: 0,
-    assert: (completions) => { edit = completions.items[0].textEdit; },
+    it('proposes the definitions which fit: types and structs as a type, lines among lines, structs among fields', async () => {
+        expect(await proposalsAt(definitions + inFeature('  input storage: $<|>'))).toEqual(['$my_struct', '$my_type']);
+        expect(await proposalsAt(definitions + inFeature('  input storage: $my_s<|>'))).toEqual(['$my_struct']);
+        expect(await proposalsAt(definitions + inFeature('  input storage\n    p: $<|>'))).toEqual(['$my_struct', '$my_type']);
+        expect(await proposalsAt(definitions + inFeature('  $<|>'))).toEqual(['$my_lines']);
+        expect(await proposalsAt(definitions + inFeature('  input storage\n    $<|>'))).toEqual(['$my_struct']);
+        expect(await proposalsAt(definitions + inFeature('  input storage\n    p: int\n    $<|>'))).toEqual(['$my_struct']);
+        expect(await proposalsAt(definitions + inFeature('  input storage\n    p: int\n  $<|>'))).toEqual(['$my_lines']);
+        expect(await proposalsAt(definitions + `$other: struct\n  y: int\n  $<|>`)).toEqual(['$my_struct']);
+        expect(await proposalsAt(definitions + `$other:\n  @rotation\n  $<|>`)).toEqual(['$my_lines']);
+    });
+
+    it("replaces the '$' already typed", async () => {
+        const edit = await firstEditAt(definitions + inFeature('  $<|>'));
+        const range = edit.range ?? edit.replace;
+        expect(edit.newText).toBe('$my_lines');
+        expect(range.end.character - range.start.character, "the '$' is replaced, not doubled").toBe(1);
+    });
 });
-const range = edit.range ?? edit.replace;
-assert.equal(edit.newText, '$my_lines');
-assert.equal(range.end.character - range.start.character, 1, "the '$' is replaced, not doubled");
 
-console.log('ok');
+describe('lists', () => {
+    const lists = `${header}$axis[x]:\n  side: west\n$axis[y]:\n  side: bottom\n  nth: second\n$point[a]\n`;
+
+    it("proposes after '${' every list in the id, and only the lists of the id in a text of the feature", async () => {
+        expect(await proposalsAt(lists + 'feature function get/${<|>')).toEqual(['${axis}', '${point}']);
+        expect(await proposalsAt(lists + 'feature function get_${a<|>_side')).toEqual(['${axis}', '${point}']);
+        expect(await proposalsAt(lists + 'feature function get/${axis} > the ${<|>')).toEqual(['${axis}']);
+        expect(await proposalsAt(lists + 'feature function get/${axis}\n  since ${<|>')).toEqual(['${axis}']);
+        expect(await proposalsAt(lists + 'feature function get/${axis}\n  output result: int > the ${<|>')).toEqual(['${axis}']);
+        expect(await proposalsAt(lists + 'feature function get > the ${<|>')).toEqual([]);
+    });
+
+    it("proposes after '${list.' the keys its items give", async () => {
+        expect(await proposalsAt(lists + 'feature function get/${axis} > the ${axis.<|>')).toEqual(['${axis.nth}', '${axis.side}']);
+    });
+
+    it("replaces the whole '${...}', its closing brace included", async () => {
+        const edit = await firstEditAt(lists + 'feature function get/${axis} > the ${ax<|>} side');
+        expect(edit.newText).toBe('${axis}');
+        expect(edit.range.end.character - edit.range.start.character, "'${ax}' is replaced, not followed by a second '}'").toBe('${ax}'.length);
+    });
+});

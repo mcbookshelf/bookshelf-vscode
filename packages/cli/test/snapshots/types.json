@@ -1,0 +1,47 @@
+{
+  "id": "types",
+  "description": "Every type a field or a storage can take.",
+  "name": "Types",
+  "slug": "example-types",
+  "version": "1.0.0",
+  "definitions": [
+    "id",
+    "entry",
+    "text",
+    "ratio",
+    "open",
+    "command",
+    "number",
+    "color",
+    "path",
+    "every"
+  ],
+  "features": [
+    {
+      "registry": "function",
+      "name": "store",
+      "description": "Read every type from a storage.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "storage",
+          "type": "$every"
+        },
+        {
+          "role": "input",
+          "kind": "arguments",
+          "type": "struct"
+        },
+        {
+          "role": "output",
+          "kind": "storage",
+          "type": "int[] @ 3",
+          "doc": "a Minecraft array, bounded in size"
+        }
+      ]
+    }
+  ]
+}

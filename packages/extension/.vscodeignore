@@ -6,4 +6,3 @@ node_modules/**
 *.tsbuildinfo
 tsconfig.json
 esbuild.mjs
-langium-quickstart.md

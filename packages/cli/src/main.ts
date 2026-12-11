@@ -1,8 +1,7 @@
-import type { Module } from 'bsdoc-language';
 import { createBsdocServices, BsdocLanguageMetaData } from 'bsdoc-language';
 import chalk from 'chalk';
 import { Command } from 'commander';
-import { extractAstNode } from './util.js';
+import { extractModule } from './util.js';
 import { generateJson } from './generator.js';
 import { NodeFileSystem } from 'langium/node';
 import * as url from 'node:url';
@@ -13,15 +12,11 @@ const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 const packagePath = path.resolve(__dirname, '..', 'package.json');
 const packageContent = await fs.readFile(packagePath, 'utf-8');
 
-export const generateAction = async (fileName: string, opts: GenerateOptions): Promise<void> => {
+async function generateAction(fileName: string, options: { destination?: string }): Promise<void> {
     const services = createBsdocServices(NodeFileSystem).Bsdoc;
-    const model = await extractAstNode<Module>(fileName, services);
-    const generatedFilePath = generateJson(model, fileName, opts.destination);
+    const model = await extractModule(fileName, services);
+    const generatedFilePath = generateJson(model, fileName, options.destination);
     console.log(chalk.green(`JSON generated successfully: ${generatedFilePath}`));
-};
-
-export type GenerateOptions = {
-    destination?: string;
 }
 
 export default function(): void {

@@ -1,0 +1,243 @@
+{
+  "id": "features",
+  "description": "Every registry, and the lines each one takes.",
+  "name": "Features",
+  "slug": "example-features",
+  "version": "1.0.0",
+  "definitions": [],
+  "features": [
+    {
+      "registry": "function",
+      "name": "act",
+      "description": "A feature doc as the first line of the block.",
+      "authors": "Carol",
+      "since": "2024/06/01 1.21",
+      "contributors": "Bob",
+      "deprecated": true,
+      "experimental": true,
+      "context": [
+        {
+          "kind": "@executor",
+          "type": "player | entity",
+          "doc": "an executor takes players and entities"
+        },
+        {
+          "kind": "@position",
+          "type": "xyz | entity",
+          "doc": "a doc on the next line"
+        },
+        {
+          "kind": "@rotation",
+          "type": "xy | player"
+        },
+        {
+          "kind": "@dimension",
+          "type": "overworld | nether | end | any"
+        },
+        {
+          "kind": "@state",
+          "doc": "a condition the world must meet"
+        }
+      ],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "arguments",
+          "type": "struct"
+        },
+        {
+          "role": "input",
+          "kind": "storage",
+          "type": "struct"
+        },
+        {
+          "role": "input",
+          "kind": "state"
+        },
+        {
+          "role": "output",
+          "kind": "storage",
+          "type": "int",
+          "doc": "a storage with its own target and path"
+        },
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "int @ 0.."
+        },
+        {
+          "role": "output",
+          "kind": "success"
+        },
+        {
+          "role": "output",
+          "kind": "state",
+          "doc": "every line a function takes"
+        }
+      ]
+    },
+    {
+      "registry": "function",
+      "name": "act_with_macro",
+      "description": "A feature id written with its namespace.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [
+        {
+          "kind": "@executor",
+          "type": "entity[]",
+          "doc": "an array of entities"
+        }
+      ],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "macro",
+          "type": "struct"
+        }
+      ]
+    },
+    {
+      "registry": "function",
+      "name": "check",
+      "description": "The same name as the predicate below: another registry, so allowed.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [
+        {
+          "kind": "@executor",
+          "type": "player[] | entity"
+        }
+      ],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "int"
+        }
+      ]
+    },
+    {
+      "registry": "predicate",
+      "name": "check",
+      "description": "A feature doc on the next line.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [
+        {
+          "kind": "@executor",
+          "type": "player"
+        }
+      ],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "storage",
+          "type": "struct"
+        },
+        {
+          "role": "output",
+          "kind": "success",
+          "doc": "whether the check passes"
+        }
+      ]
+    },
+    {
+      "registry": "loot_table",
+      "name": "drop",
+      "description": "The contexts with their default types.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [
+        {
+          "kind": "@executor",
+          "type": "entity[]"
+        },
+        {
+          "kind": "@position",
+          "type": "xyz"
+        },
+        {
+          "kind": "@rotation",
+          "type": "xy"
+        },
+        {
+          "kind": "@dimension",
+          "type": "any"
+        }
+      ],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "state"
+        },
+        {
+          "role": "output",
+          "kind": "state"
+        }
+      ]
+    },
+    {
+      "registry": "context_int_provider",
+      "name": "count",
+      "description": "A registry holding underscores.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "storage",
+          "type": "struct"
+        },
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "int @ 0.."
+        }
+      ]
+    },
+    {
+      "registry": "context_float_provider",
+      "name": "ratio/living",
+      "description": "A path as the id.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "float @ 0..1"
+        }
+      ]
+    },
+    {
+      "registry": "block_tag",
+      "name": "can_occlude",
+      "description": "A block tag declares no line but metadata.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": []
+    },
+    {
+      "registry": "entity_type_tag",
+      "name": "is_mob",
+      "description": "An entity type tag declares no line either.",
+      "authors": "Alice",
+      "since": "2024/06/01 1.21",
+      "context": [],
+      "slots": []
+    },
+    {
+      "registry": "structure",
+      "name": "tree/1",
+      "description": "The last registry: a structure, with a number in its path.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": []
+    }
+  ]
+}

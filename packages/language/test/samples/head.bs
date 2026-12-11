@@ -1,0 +1,19 @@
+# a comment line may open the file, before the description
+> Every line the head of a module can hold.
+> The description may run over several lines, and hold `code`, [links](https://example.com/docs) and {braces}.
+
+name Head
+slug example-head
+version 1.0.0
+# a comment between the lines of the head
+  # and an indented one
+tags runtime, datapack-only
+weak_dependencies example.log, example.block
+documentation https://example.com/docs/head.html
+authors Alice, Bob
+since 2024/01/01 1.20.4
+experimental
+
+feature function greet > A feature takes its authors, its date and 'experimental' from the head.
+  output success
+# a trailing comment line

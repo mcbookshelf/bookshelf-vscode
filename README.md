@@ -13,11 +13,14 @@ Language support for `.bs`, the language describing what a [Bookshelf](https://g
 npm ci
 npm run langium:generate
 npm run build
-npm test --workspace packages/language
+npm test
 ```
 
 - `npm run langium:generate` writes the parser from the grammar: run it again after a change to a `.langium` file.
-- The tests run against the built output, so build before testing.
+- `npm test` runs the tests of the language and of the command line, on the sources: no build is needed.
+  `npx vitest run --project bsdoc-cli` runs those of one package.
+- The JSON the command line writes for each sample is kept in `packages/cli/test/snapshots`: after a change meant to
+  alter it, `npx vitest run -u` writes it again, to review in the diff.
 - Press `F5` in VS Code to open a window with the extension loaded.
 - `npm run package --workspace packages/extension` builds the `.vsix`.
 

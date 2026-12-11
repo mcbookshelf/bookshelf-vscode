@@ -1,0 +1,90 @@
+{
+  "id": "definitions",
+  "description": "Every way to define a name with '$', and to use it.",
+  "name": "Definitions",
+  "slug": "example-definitions",
+  "version": "1.0.0",
+  "definitions": [
+    "size",
+    "ratio",
+    "point",
+    "area",
+    "alias",
+    "moved",
+    "dated",
+    "flagged",
+    "viewer",
+    "operands",
+    "common"
+  ],
+  "features": [
+    {
+      "registry": "function",
+      "name": "move",
+      "description": "Move by a distance.",
+      "authors": "Alice",
+      "since": "2024/06/01 1.21",
+      "contributors": "Bob",
+      "context": [
+        {
+          "kind": "@position",
+          "type": "xyz",
+          "doc": "where it happens"
+        }
+      ],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "storage",
+          "type": "int @ 1..15 | [[double] @ 7]",
+          "doc": "a doc on the next line of a line, holding `code`, $5, # and {\"json\": true}\n\nand a second paragraph"
+        },
+        {
+          "role": "output",
+          "kind": "state",
+          "doc": "one line, written after the name"
+        },
+        {
+          "role": "input",
+          "kind": "arguments",
+          "type": "struct"
+        },
+        {
+          "role": "output",
+          "kind": "storage",
+          "type": "$area",
+          "doc": "a struct with a doc on its line\nand another as the first line of the block, after a blank line: one doc"
+        }
+      ]
+    },
+    {
+      "registry": "function",
+      "name": "look",
+      "description": "Look along a direction.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "deprecated": true,
+      "context": [
+        {
+          "kind": "@executor",
+          "type": "player",
+          "doc": "a context after the name"
+        }
+      ],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "storage",
+          "type": "struct",
+          "doc": "a line after the name, with its own fields"
+        },
+        {
+          "role": "input",
+          "kind": "storage",
+          "type": "$alias",
+          "doc": "a type naming another"
+        }
+      ]
+    }
+  ]
+}

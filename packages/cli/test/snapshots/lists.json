@@ -1,0 +1,229 @@
+{
+  "id": "lists",
+  "description": "Lists, and the features repeated over their items.",
+  "name": "Lists",
+  "slug": "example-lists",
+  "version": "1.0.0",
+  "definitions": [
+    "axis",
+    "face",
+    "flag",
+    "sound",
+    "start"
+  ],
+  "features": [
+    {
+      "registry": "context_float_provider",
+      "name": "x/ratio",
+      "description": "Get the x ratio, the first one.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [
+        {
+          "kind": "@position",
+          "type": "xyz",
+          "doc": "where the x ray starts"
+        }
+      ],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "float",
+          "doc": "the x ratio"
+        }
+      ]
+    },
+    {
+      "registry": "context_float_provider",
+      "name": "y/ratio",
+      "description": "Get the y ratio, the another, a text running to the end of its line: colons, > and # included one.",
+      "authors": "Alice",
+      "since": "2024/06/01 1.21",
+      "context": [
+        {
+          "kind": "@position",
+          "type": "xyz",
+          "doc": "where the y ray starts"
+        }
+      ],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "float",
+          "doc": "the y ratio"
+        }
+      ]
+    },
+    {
+      "registry": "context_float_provider",
+      "name": "z/ratio",
+      "description": "Get the z ratio, the another, a text running to the end of its line: colons, > and # included one.",
+      "authors": "Alice",
+      "since": "2024/06/01 1.21",
+      "context": [
+        {
+          "kind": "@position",
+          "type": "xyz",
+          "doc": "where the z ray starts"
+        }
+      ],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "float",
+          "doc": "the z ratio"
+        }
+      ]
+    },
+    {
+      "registry": "predicate",
+      "name": "face/bottom/1",
+      "description": "Check the bottom face against the flag `1`: every combination exists.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success"
+        }
+      ]
+    },
+    {
+      "registry": "predicate",
+      "name": "face/bottom/2",
+      "description": "Check the bottom face against the flag `2`: every combination exists.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success"
+        }
+      ]
+    },
+    {
+      "registry": "predicate",
+      "name": "face/bottom/4",
+      "description": "Check the bottom face against the flag `4`: every combination exists.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success"
+        }
+      ]
+    },
+    {
+      "registry": "predicate",
+      "name": "face/top/1",
+      "description": "Check the top face against the flag `1`: every combination exists.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success"
+        }
+      ]
+    },
+    {
+      "registry": "predicate",
+      "name": "face/top/2",
+      "description": "Check the top face against the flag `2`: every combination exists.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success"
+        }
+      ]
+    },
+    {
+      "registry": "predicate",
+      "name": "face/top/4",
+      "description": "Check the top face against the flag `4`: every combination exists.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success"
+        }
+      ]
+    },
+    {
+      "registry": "function",
+      "name": "play_break_sound",
+      "description": "Play the break sound, heard when a block breaks.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [
+        {
+          "kind": "@position",
+          "type": "xyz",
+          "doc": "where the break sound plays, such as a block {facing:\"east\"}"
+        }
+      ],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success",
+          "doc": "whether the break sound played"
+        }
+      ]
+    },
+    {
+      "registry": "function",
+      "name": "play_step_sound",
+      "description": "Play the step sound, heard when a block is stepped on.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [
+        {
+          "kind": "@position",
+          "type": "xyz",
+          "doc": "where the step sound plays, such as a block {facing:\"east\"}"
+        }
+      ],
+      "slots": [
+        {
+          "role": "output",
+          "kind": "success",
+          "doc": "whether the step sound played"
+        }
+      ]
+    },
+    {
+      "registry": "function",
+      "name": "get_sound",
+      "description": "Get the $sound a block plays, such as the one of {facing:\"east\"}.",
+      "authors": "Alice",
+      "since": "2024/01/01 1.20.4",
+      "context": [],
+      "slots": [
+        {
+          "role": "input",
+          "kind": "arguments",
+          "type": "struct"
+        },
+        {
+          "role": "output",
+          "kind": "result",
+          "type": "int",
+          "doc": "the volume of the sound"
+        }
+      ]
+    }
+  ]
+}

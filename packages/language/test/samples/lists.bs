@@ -1,0 +1,42 @@
+> Lists, and the features repeated over their items.
+
+name Lists
+slug example-lists
+version 1.0.0
+authors Alice
+since 2024/01/01 1.20.4
+
+$axis[x]:
+  nth: first
+  since: 2024/01/01 1.20.4
+$axis[y, z]:
+  nth: another, a text running to the end of its line: colons, > and # included
+  since: 2024/06/01 1.21
+$face[bottom, top]
+$flag[1, 2, 4]
+$sound[break]:
+  verb: breaks
+  see: `break`, such as [the docs](#sounds) say
+$sound[step]:
+  verb: is stepped on
+$start:
+  @position > where the ${axis} ray starts
+
+# '${axis}' and '${axis.nth}' are replaced by each item: the braces mark where the name ends
+feature context_float_provider ${axis}/ratio > Get the ${axis} ratio, the ${axis.nth} one.
+  since ${axis.since}
+  $start
+  output result: float > the ${axis} ratio
+
+feature predicate face/${face}/${flag} > Check the ${face} face against the flag `${flag}`: every combination exists.
+  output success
+
+feature function play_${sound}_sound > Play the ${sound} sound, heard when a block ${sound.verb}.
+  @position > where the ${sound} sound plays, such as a block {facing:"east"}
+  output success > whether the ${sound} sound played
+
+# without braces, and in a feature not repeated over it, '$sound' is text
+feature function get_sound > Get the $sound a block plays, such as the one of {facing:"east"}.
+  input arguments
+    sound: string > the name of the sound
+  output result: int > the volume of the sound

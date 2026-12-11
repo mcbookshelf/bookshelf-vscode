@@ -1,0 +1,10 @@
+{
+  "id": "bundle",
+  "description": "Every module of the library, in a single pack.",
+  "name": "Everything",
+  "slug": "example-everything",
+  "version": "1.0.0",
+  "tags": "*",
+  "definitions": [],
+  "features": []
+}

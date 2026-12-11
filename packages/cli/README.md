@@ -1,16 +1,16 @@
-# Command-line interface (CLI)
+# The command line
 
-Check [this part](https://langium.org/docs/learn/minilogo/customizing_cli/) of the Langium Minilogo Tutorial as a useful guide to the CLI.
+Writes a module as JSON, for the tools which do not read `.bs`. After `npm run build` at the root:
 
-## What's in the folder?
+```bash
+node bin/cli.js generate path/to/module.bs -d out
+```
 
-- [package.json](./package.json) - The manifest file of your cli package.
-- [tsconfig.json](./tsconfig.json) - The package specific TypeScript compiler configuration extending the [base config](../../tsconfig.json).
-- [bin/cli.js](bin/cli.js) - Script referenced in the [package.json](./package.json) and used to execute the command-line interface.
-- [src/main.ts](src/main.ts) - The entry point of the command line interface (CLI) of your language.
-- [src/generator.ts](src/generator.ts) - The code generator used by the CLI to write output files from DSL documents.
-- [src/util.ts](src/util.ts) - Utility code for the CLI.
+- The file is validated first: on an error, each one is printed with its line, and nothing is written.
+- The JSON is written to `<destination>/<file name>.json`, `generated/` in the current folder by default. Its `id` is the name of the folder holding the module.
+- A feature repeated over a list gives one entry per item, with the list replaced in its id and its texts.
 
-## Instructions
-
-Run `node ./bin/cli` to see options for the CLI; `node ./bin/cli generate <file>` generates code for a given DSL file.
+- [src/main.ts](src/main.ts): the `generate` command.
+- [src/generator.ts](src/generator.ts): the JSON of a module.
+- [src/util.ts](src/util.ts): reads and validates the file.
+- [test](test): checks the JSON of each sample of the language against [test/snapshots](test/snapshots).

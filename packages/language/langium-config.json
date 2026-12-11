@@ -3,7 +3,7 @@
     "languages": [
         {
             "id": "bsdoc",
-            "grammar": "src/bsdoc.langium",
+            "grammar": "src/grammar/bsdoc.langium",
             "fileExtensions": [
                 ".bs"
             ]
